@@ -19,7 +19,6 @@ Upload an Excel file of unpaid water bill consumers and send personalized **Mara
 - ⬇️ **Export Invalid Numbers** — download invalid rows as Excel for manual follow-up
 - 🔍 **Search & Filter** — live search + valid/invalid filter
 - 📱 **Mobile-friendly** — responsive dark UI, large buttons
-
 ---
 
 ## 📋 Required Excel Columns
