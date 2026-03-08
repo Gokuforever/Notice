@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Bill Notice Sender | ठाणे महानगरपालिका</title>
+  <meta name="description" content="पाण्याच्या बिलाच्या थकबाकीबाबत नोटीस WhatsApp द्वारे पाठवा — ठाणे महानगरपालिका, कळवा प्रभाग समिती" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #1a6bcc;
+      --primary-dark: #1254a1;
+      --primary-light: #4a90d9;
+      --accent: #00c9a7;
+      --accent-dark: #00a887;
+      --danger: #e74c3c;
+      --danger-light: #fdf0ef;
+      --success: #27ae60;
+      --success-light: #eafaf1;
+      --warning: #f39c12;
+      --warning-light: #fef9ec;
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #21262d;
+      --card: #1c2130;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --text-dim: #6e7681;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+      --green-glow: 0 0 20px rgba(0,201,167,0.15);
+      --blue-glow: 0 0 20px rgba(26,107,204,0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #0d1117 0%, #1a2744 50%, #0d1117 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(26,107,204,0.15);
+      border: 1px solid rgba(26,107,204,0.3);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary-light);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, var(--primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    /* ── STEP SECTIONS ── */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.3s ease;
+    }
+    .section:hover { box-shadow: var(--shadow); }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 22px;
+      background: linear-gradient(90deg, rgba(26,107,204,0.08) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .step-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(26,107,204,0.2);
+    }
+    .section-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .section-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+    .section-body { padding: 22px; }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      background: var(--bg2);
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--primary);
+      background: rgba(26,107,204,0.05);
+      box-shadow: var(--blue-glow);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .upload-zone h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .upload-zone p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .upload-zone .formats {
+      display: inline-flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .format-tag {
+      background: rgba(26,107,204,0.1);
+      border: 1px solid rgba(26,107,204,0.25);
+      color: var(--primary-light);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+    .columns-info {
+      margin-top: 18px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      text-align: left;
+    }
+    .columns-info h4 { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+    .col-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .col-tag {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      flex: 1;
+      min-width: 100px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-num.blue { color: var(--primary-light); }
+    .stat-num.green { color: var(--accent); }
+    .stat-num.red { color: var(--danger); }
+    .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    /* ── ACTION BUTTONS ── */
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(26,107,204,0.3);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(26,107,204,0.4);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37,211,102,0.3);
+    }
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37,211,102,0.4);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary-light);
+      color: var(--primary-light);
+      background: rgba(26,107,204,0.05);
+    }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid rgba(231,76,60,0.4);
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(231,76,60,0.1);
+    }
+
+    /* individual wa button */
+    .btn-wa {
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-wa:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(37,211,102,0.35); }
+    .btn-wa:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 680px;
+    }
+    thead {
+      background: linear-gradient(90deg, var(--bg3), var(--bg2));
+    }
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(48,54,61,0.6);
+      vertical-align: top;
+      color: var(--text);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(26,107,204,0.04); }
+    tr.row-invalid { background: rgba(231,76,60,0.06); }
+    tr.row-invalid:hover td { background: rgba(231,76,60,0.08); }
+    tr.row-sent td { opacity: 0.6; }
+
+    .td-name { font-weight: 600; }
+    .td-address { max-width: 180px; white-space: pre-wrap; word-break: break-word; font-size: 12px; color: var(--text-muted); }
+    .td-amount { font-weight: 600; color: var(--warning); }
+    .td-mobile { font-family: 'Courier New', monospace; }
+
+    /* STATUS BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-valid { background: rgba(39,174,96,0.15); color: #4cd47c; border: 1px solid rgba(39,174,96,0.3); }
+    .badge-invalid { background: rgba(231,76,60,0.15); color: #f17970; border: 1px solid rgba(231,76,60,0.3); }
+    .badge-sent { background: rgba(0,201,167,0.15); color: #00c9a7; border: 1px solid rgba(0,201,167,0.3); }
+
+    /* ── ALERT / TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      left: 24px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 14px;
+      z-index: 9999;
+      box-shadow: var(--shadow);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.toast-success { border-left: 4px solid var(--success); }
+    #toast.toast-error { border-left: 4px solid var(--danger); }
+    #toast.toast-info { border-left: 4px solid var(--primary); }
+
+    /* ── EMPTY STATES ── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+    }
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; display: block; }
+    .empty-state p { font-size: 14px; }
+
+    /* ── LOADING ── */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── PROGRESS ── */
+    .progress-bar-wrap {
+      background: var(--bg3);
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+      margin: 10px 0;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── NOTICE PREVIEW MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 500;
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      animation: modalIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: 15px; font-weight: 700; }
+    .modal-close {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .modal-close:hover { color: var(--text); background: var(--border); }
+    .modal-body { padding: 20px; }
+    .notice-preview {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* ── SEARCH / FILTER ── */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary-light); }
+    .search-input::placeholder { color: var(--text-dim); }
+    .filter-select {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+    .filter-select:focus { border-color: var(--primary-light); }
+
+    /* info banner */
+    .info-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(26,107,204,0.08);
+      border: 1px solid rgba(26,107,204,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .info-banner .icon { font-size: 18px; flex-shrink: 0; }
+
+    /* responsive */
+    @media(max-width:600px) {
+      .stats-bar { gap: 8px; }
+      .stat-card { padding: 10px 12px; }
+      .stat-num { font-size: 20px; }
+      .actions-row { gap: 8px; }
+      .btn { font-size: 13px; padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-badge">🏛️ ठाणे महानगरपालिका</div>
+  <h1>💧 Water Bill Notice Sender</h1>
+  <p>पाणी बिल थकबाकीची नोटीस WhatsApp द्वारे पाठवा | कळवा प्रभाग समिती</p>
+</header>
+
+<main>
+
+  <!-- SECTION 1: UPLOAD -->
+  <section class="section" id="section-upload">
+    <div class="section-header">
+      <div class="step-badge">1</div>
+      <div>
+        <h2>Excel File Upload</h2>
+        <span>ग्राहकांची माहिती असलेली Excel फाइल अपलोड करा</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept=".xls,.xlsx" aria-label="Upload Excel file" />
+        <span class="upload-icon">📂</span>
+        <h3>Excel फाइल येथे टाका किंवा क्लिक करा</h3>
+        <p>Drag & Drop किंवा क्लिक करून फाइल निवडा</p>
+        <div class="formats">
+          <span class="format-tag">.xlsx</span>
+          <span class="format-tag">.xls</span>
+        </div>
+      </div>
+      <div class="columns-info" style="margin-top:16px;">
+        <h4>📋 आवश्यक Excel Columns</h4>
+        <div class="col-tags">
+          <span class="col-tag">Customer Name</span>
+          <span class="col-tag">Address</span>
+          <span class="col-tag">Block No.</span>
+          <span class="col-tag">Consumer No</span>
+          <span class="col-tag">Pending Amount</span>
+          <span class="col-tag">Consumer Mobile No</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: PREVIEW -->
+  <section class="section" id="section-preview" style="display:none;">
+    <div class="section-header">
+      <div class="step-badge">2</div>
+      <div>
+        <h2>Preview Consumer Records</h2>
+        <span>ग्राहकांची माहिती तपासा</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card">
+          <div class="stat-num blue" id="statTotal">0</div>
+          <div class="stat-label">Total Records</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num green" id="statValid">0</div>
+          <div class="stat-label">Valid</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num red" id="statInvalid">0</div>
+          <div class="stat-label">Invalid</div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <input class="search-input" type="text" id="searchInput" placeholder="🔍 नाव किंवा मोबाइल नंबर शोधा…" oninput="filterTable()" />
+        <select class="filter-select" id="filterSelect" onchange="filterTable()">
+          <option value="all">All Records</option>
+          <option value="valid">Valid Only</option>
+          <option value="invalid">Invalid Only</option>
+        </select>
+        <button class="btn btn-outline" onclick="clearUpload()" title="Clear and reload">↺ Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="previewTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Address</th>
+              <th>Consumer No.</th>
+              <th>Block</th>
+              <th>Pending (₹)</th>
+              <th>Mobile</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="9"><div class="empty-state"><span class="icon">📋</span><p>No data yet</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: SEND NOTICES -->
+  <section class="section" id="section-send" style="display:none;">
+    <div class="section-header">
+      <div class="step-badge">3</div>
+      <div>
+        <h2>Send Notices</h2>
+        <span>WhatsApp द्वारे नोटीस पाठवा</span>
+      </div>
+    </div>
+    <div class="section-body">
+      <div class="info-banner">
+        <span class="icon">ℹ️</span>
+        <span>WhatsApp उघडेल — फक्त <strong>Send</strong> बटण दाबा. Bulk send करताना प्रत्येक message च्या मधे थोडा वेळ द्या.</span>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-success" id="btnSendAll" onclick="sendAllNotices()" disabled>
+          📤 Send All Notices
+        </button>
+        <button class="btn btn-danger" id="btnExportInvalid" onclick="exportInvalidNumbers()" disabled>
+          ⬇️ Export Invalid Numbers
+        </button>
+        <button class="btn btn-outline" onclick="resetSentStatus()">
+          ↺ Reset Sent Status
+        </button>
+      </div>
+      <div class="progress-bar-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <p id="sendStatus" style="font-size:13px; color:var(--text-muted); margin-top:6px;"></p>
+    </div>
+  </section>
+
+</main>
+
+<!-- NOTICE PREVIEW MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📄 Notice Preview</h3>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice-preview" id="noticePreviewText"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModalDirect()">Close</button>
+      <button class="btn btn-success" id="modalSendBtn">📱 Send via WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" role="alert" aria-live="polite"></div>
+
+<script>
+// =============================================
+//  STATE
+// =============================================
+let consumers = [];         // all parsed rows
+let filteredIndices = [];   // indices into consumers[] currently shown
+
+// =============================================
+//  readExcelFile() — called on file input change
+// =============================================
+function readExcelFile(file) {
+  if (!file) return;
+  const allowed = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                   'application/vnd.ms-excel', ''];
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['xlsx','xls'].includes(ext)) {
+    showToast('❌ कृपया .xlsx किंवा .xls फाइल अपलोड करा.', 'error');
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('❌ फाइल 10 MB पेक्षा मोठी आहे. कृपया लहान फाइल वापरा.', 'error');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      parseExcelData(rows);
+    } catch (err) {
+      showToast('❌ Excel वाचता आली नाही. फाइल योग्य आहे का ते तपासा.', 'error');
+      console.error(err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// =============================================
+//  parseExcelData() — validate & normalize rows
+// =============================================
+function parseExcelData(rows) {
+  if (!rows || rows.length === 0) {
+    showToast('⚠️ Excel फाइल रिकामी आहे किंवा डेटा नाही.', 'error');
+    return;
+  }
+
+  // Normalize key names — maps all possible variants to internal keys
+  // Supports both original plan names AND actual Excel column names
+  const COL_ALIAS = {
+    // name
+    'customername': 'name',
+    'name': 'name',
+    'consumername': 'name',
+    'holdername': 'name',
+    // address
+    'address': 'address',
+    // block
+    'blockno': 'block',
+    'blockno.': 'block',
+    'blocknumber': 'block',
+    'block': 'block',
+    // consumer number
+    'consumerno': 'consumerNumber',
+    'consumerno.': 'consumerNumber',
+    'consumernumber': 'consumerNumber',
+    'consumercode': 'consumerNumber',
+    // pending amount
+    'pendingamount': 'pendingAmount',
+    'pending': 'pendingAmount',
+    'amount': 'pendingAmount',
+    'dueamount': 'pendingAmount',
+    'outstandingamount': 'pendingAmount',
+    // mobile
+    'consumermobileno': 'mobile',
+    'mobilenumber': 'mobile',
+    'mobileno': 'mobile',
+    'mobile': 'mobile',
+    'phone': 'mobile',
+    'phonenumber': 'mobile',
+    'contactno': 'mobile',
+  };
+
+  consumers = [];
+  let skipped = 0;
+
+  rows.forEach((row, idx) => {
+    // Normalize keys → strip spaces, lowercase, map aliases to internal field names
+    const mapped = {};
+    Object.keys(row).forEach(k => {
+      const key = k.trim().toLowerCase().replace(/[\s\.\-_]/g, '');
+      const alias = COL_ALIAS[key];
+      if (alias) mapped[alias] = String(row[k]).trim();
+    });
+
+    // Skip rows that are almost entirely empty
+    const hasData = mapped.name || mapped.consumerNumber || mapped.mobile;
+    if (!hasData) { skipped++; return; }
+
+    const raw = {
+      name:           mapped['name'] || '',
+      address:        mapped['address'] || '',
+      block:          mapped['block'] || '',
+      consumerNumber: mapped['consumerNumber'] || '',
+      pendingAmount:  mapped['pendingAmount'] || '',
+      mobileRaw:      mapped['mobile'] || '',
+    };
+
+    // Skip clearly blank rows
+    if (!raw.name && !raw.mobileRaw && !raw.consumerNumber) { skipped++; return; }
+
+    const validation = validatePhoneNumber(raw.mobileRaw);
+    consumers.push({
+      ...raw,
+      mobileFormatted: validation.valid ? formatPhoneNumber(raw.mobileRaw) : raw.mobileRaw,
+      isValid: validation.valid,
+      validationMsg: validation.msg,
+      sent: false,
+      rowNum: idx + 2
+    });
+  });
+
+  if (consumers.length === 0) {
+    showToast('⚠️ कोणताही वैध डेटा सापडला नाही. Columns तपासा.', 'error');
+    return;
+  }
+
+  if (skipped > 0) {
+    showToast(`ℹ️ ${skipped} रिकाम्या/अवैध ओळी वगळल्या.`, 'info');
+  }
+
+  renderPreviewTable();
+  updateStats();
+  showSections();
+  showToast(`✅ ${consumers.length} records लोड झाले.`, 'success');
+}
+
+// =============================================
+//  validatePhoneNumber()
+// =============================================
+function validatePhoneNumber(raw) {
+  if (!raw || raw === '') return { valid: false, msg: 'Mobile number missing' };
+  // Remove formatting characters
+  let cleaned = String(raw).replace(/[\s\-\(\)\.\+]/g, '');
+  // Strip country code: +91, 0091, or leading 91 (12-digit)
+  if (cleaned.startsWith('0091')) cleaned = cleaned.slice(4);
+  else if (cleaned.startsWith('91') && cleaned.length === 12) cleaned = cleaned.slice(2);
+  // Must be exactly 10 digits
+  if (!/^\d{10}$/.test(cleaned)) return { valid: false, msg: 'Must be 10 digits' };
+  // Must start with 6, 7, 8, or 9
+  if (!/^[6-9]/.test(cleaned)) return { valid: false, msg: 'Must start with 6-9' };
+  return { valid: true, msg: 'Valid', cleaned };
+}
+
+// =============================================
+//  formatPhoneNumber()
+// =============================================
+function formatPhoneNumber(raw) {
+  let cleaned = String(raw).replace(/[\s\-\(\)\.\+]/g, '');
+  if (cleaned.startsWith('0091')) cleaned = cleaned.slice(4);
+  else if (cleaned.startsWith('91') && cleaned.length === 12) cleaned = cleaned.slice(2);
+  return '91' + cleaned;
+}
+
+// =============================================
+//  generateNoticeMessage()
+// =============================================
+function generateNoticeMessage(consumer) {
+  return `नोटीस
+
+प्रति,
+${consumer.name}
+${consumer.address}
+
+वसुली ब्लॉक क्र :- ${consumer.block}
+संयोजन ग्राहक क्रमांक :- ${consumer.consumerNumber}
+पाणी बिल थकबाकी रक्कम :- ₹${consumer.pendingAmount}
+
+विषय :- पाणी बिलाच्या थकबाकीबाबत.
+
+महोदय/महोदया,
+
+सन 2025-26 आर्थिक वर्षातील पाणी बिल आपल्या सदनिकेस बजाविण्यात आले आहे. अद्याप सदर बिलाची रक्कम आपण महापालिकेकडे जमा केलेली नाही.
+
+ही नोटीस प्राप्त झाल्यानंतर 3 दिवसांच्या आत चालू मागणी व थकबाकी महापालिकेकडे जमा करावी.
+
+अन्यथा महाराष्ट्र महानगरपालिका अधिनियम अंतर्गत कोणतीही पूर्वसूचना न देता पाणी कनेक्शन खंडीत करण्यात येईल.
+
+पाणी पुरवठा विभाग
+कळवा प्रभाग समिती
+ठाणे महानगरपालिका`;
+}
+
+// =============================================
+//  sendWhatsAppMessage()
+// =============================================
+function sendWhatsAppMessage(index) {
+  const c = consumers[index];
+  if (!c || !c.isValid) return;
+  const msg = generateNoticeMessage(c);
+  const url = `https://wa.me/${c.mobileFormatted}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+  c.sent = true;
+  updateRowStatus(index);
+}
+
+// =============================================
+//  renderPreviewTable()
+// =============================================
+function renderPreviewTable() {
+  filteredIndices = consumers.map((_, i) => i);
+  applyFilter();
+}
+
+function applyFilter() {
+  const search = (document.getElementById('searchInput').value || '').toLowerCase();
+  const filter = document.getElementById('filterSelect').value;
+
+  filteredIndices = consumers
+    .map((c, i) => ({ c, i }))
+    .filter(({ c }) => {
+      const matchSearch = !search ||
+        c.name.toLowerCase().includes(search) ||
+        c.mobileRaw.toLowerCase().includes(search) ||
+        c.consumerNumber.toLowerCase().includes(search);
+      const matchFilter =
+        filter === 'all' ||
+        (filter === 'valid' && c.isValid) ||
+        (filter === 'invalid' && !c.isValid);
+      return matchSearch && matchFilter;
+    })
+    .map(({ i }) => i);
+
+  const tbody = document.getElementById('tableBody');
+  if (filteredIndices.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="icon">🔍</span><p>कोणताही record सापडला नाही.</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filteredIndices.map((ci, dispIdx) => {
+    const c = consumers[ci];
+    const rowClass = c.isValid ? (c.sent ? 'row-sent' : '') : 'row-invalid';
+    const statusBadge = c.sent
+      ? `<span class="badge badge-sent">✅ Sent</span>`
+      : c.isValid
+        ? `<span class="badge badge-valid">✔ Valid</span>`
+        : `<span class="badge badge-invalid">✖ Invalid</span>`;
+    const actionBtn = c.isValid
+      ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+           <button class="btn-wa" onclick="sendWhatsAppMessage(${ci})" title="Open WhatsApp">
+             <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="14" height="14" alt="" style="border-radius:3px;"> Send
+           </button>
+           <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="previewNotice(${ci})" title="Preview notice">👁 Preview</button>
+         </div>`
+      : `<button class="btn btn-outline" style="padding:6px 10px;font-size:12px;opacity:0.5;" disabled>✖ Invalid</button>`;
+    return `
+      <tr class="${rowClass}" id="row-${ci}">
+        <td style="color:var(--text-dim);font-size:12px;">${dispIdx + 1}</td>
+        <td class="td-name">${escHtml(c.name)}</td>
+        <td class="td-address">${escHtml(c.address)}</td>
+        <td style="font-family:monospace;">${escHtml(c.consumerNumber)}</td>
+        <td style="color:var(--text-muted);">${escHtml(c.block)}</td>
+        <td class="td-amount">₹${escHtml(c.pendingAmount)}</td>
+        <td class="td-mobile">${escHtml(c.mobileRaw)}</td>
+        <td>${statusBadge}</td>
+        <td>${actionBtn}</td>
+      </tr>`;
+  }).join('');
+}
+
+function filterTable() { applyFilter(); }
+
+function updateRowStatus(index) {
+  const c = consumers[index];
+  const row = document.getElementById(`row-${index}`);
+  if (!row) return;
+  const statusCell = row.querySelector('td:nth-child(8)');
+  if (statusCell) statusCell.innerHTML = c.sent
+    ? `<span class="badge badge-sent">✅ Sent</span>`
+    : `<span class="badge badge-valid">✔ Valid</span>`;
+  if (c.sent) row.classList.add('row-sent');
+  updateStats();
+}
+
+// =============================================
+//  exportInvalidNumbers()
+// =============================================
+function exportInvalidNumbers() {
+  const invalid = consumers.filter(c => !c.isValid);
+  if (invalid.length === 0) {
+    showToast('✅ सर्व mobile numbers valid आहेत.', 'success');
+    return;
+  }
+  const data = invalid.map(c => ({
+    Name: c.name,
+    Address: c.address,
+    BlockNumber: c.block,
+    ConsumerNumber: c.consumerNumber,
+    PendingAmount: c.pendingAmount,
+    MobileNumber: c.mobileRaw,
+    ValidationError: c.validationMsg
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Invalid Numbers');
+  XLSX.writeFile(wb, 'invalid_numbers.xlsx');
+  showToast(`⬇️ ${invalid.length} invalid records export झाले.`, 'info');
+}
+
+// =============================================
+//  Bulk send
+// =============================================
+async function sendAllNotices() {
+  const valid = consumers.filter(c => c.isValid && !c.sent);
+  if (valid.length === 0) {
+    showToast('ℹ️ पाठवण्यासारखे कोणतेही valid records नाहीत.', 'info');
+    return;
+  }
+
+  const btn = document.getElementById('btnSendAll');
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Sending…`;
+
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const sendStatus = document.getElementById('sendStatus');
+  progressWrap.style.display = 'block';
+
+  let sent = 0;
+  for (let i = 0; i < consumers.length; i++) {
+    const c = consumers[i];
+    if (!c.isValid || c.sent) continue;
+    sendWhatsAppMessage(i);
+    sent++;
+    const pct = Math.round((sent / valid.length) * 100);
+    progressBar.style.width = pct + '%';
+    sendStatus.textContent = `${sent} / ${valid.length} पाठवले…`;
+    if (sent < valid.length) await sleep(1800);
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '📤 Send All Notices';
+  sendStatus.textContent = `✅ ${sent} notices पाठवले.`;
+  showToast(`✅ ${sent} notices पाठवले!`, 'success');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function resetSentStatus() {
+  consumers.forEach(c => c.sent = false);
+  applyFilter();
+  updateStats();
+  document.getElementById('sendStatus').textContent = '';
+  document.getElementById('progressBar').style.width = '0%';
+  showToast('↺ Sent status reset.', 'info');
+}
+
+// =============================================
+//  Modal / Preview
+// =============================================
+let _modalConsumerIdx = null;
+
+function previewNotice(index) {
+  const c = consumers[index];
+  _modalConsumerIdx = index;
+  document.getElementById('noticePreviewText').textContent = generateNoticeMessage(c);
+  document.getElementById('modalSendBtn').onclick = () => {
+    sendWhatsAppMessage(index);
+    closeModalDirect();
+  };
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+// =============================================
+//  UI Helpers
+// =============================================
+function updateStats() {
+  const total = consumers.length;
+  const valid = consumers.filter(c => c.isValid).length;
+  const invalid = total - valid;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statValid').textContent = valid;
+  document.getElementById('statInvalid').textContent = invalid;
+  document.getElementById('btnSendAll').disabled = valid === 0;
+  document.getElementById('btnExportInvalid').disabled = invalid === 0;
+}
+
+function showSections() {
+  document.getElementById('section-preview').style.display = '';
+  document.getElementById('section-send').style.display = '';
+  document.getElementById('section-preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function clearUpload() {
+  consumers = [];
+  filteredIndices = [];
+  document.getElementById('fileInput').value = '';
+  document.getElementById('tableBody').innerHTML =
+    `<tr><td colspan="9"><div class="empty-state"><span class="icon">📋</span><p>No data yet</p></div></td></tr>`;
+  document.getElementById('section-preview').style.display = 'none';
+  document.getElementById('section-send').style.display = 'none';
+  showToast('↺ Data cleared.', 'info');
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+let _toastTimer;
+function showToast(message, type = 'info') {
+  const toast = document.getElementById('toast');
+  toast.className = `toast-${type}`;
+  toast.innerHTML = message;
+  toast.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// =============================================
+//  FILE INPUT & DRAG-DROP
+// =============================================
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files && e.target.files[0]) readExcelFile(e.target.files[0]);
+});
+
+uploadZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  uploadZone.classList.add('drag-over');
+});
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) readExcelFile(file);
+});
+</script>
+</body>
+</html>

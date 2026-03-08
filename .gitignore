@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Temp / test Excel files
+*.xlsx
+*.xls
+invalid_numbers.xlsx
+
+# Node (if ever added)
+node_modules/
