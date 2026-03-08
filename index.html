@@ -566,13 +566,144 @@
     }
     .info-banner .icon { font-size: 18px; flex-shrink: 0; }
 
-    /* responsive */
-    @media(max-width:600px) {
-      .stats-bar { gap: 8px; }
-      .stat-card { padding: 10px 12px; }
-      .stat-num { font-size: 20px; }
-      .actions-row { gap: 8px; }
-      .btn { font-size: 13px; padding: 10px 14px; }
+    /* ── MOBILE CARD VIEW ── */
+    .consumer-cards { display: none; flex-direction: column; gap: 12px; }
+    .c-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      transition: border-color 0.2s;
+    }
+    .c-card.card-invalid { border-left: 3px solid var(--danger); background: rgba(231,76,60,0.05); }
+    .c-card.card-sent { opacity: 0.55; }
+    .c-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .c-card-name { font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .c-card-body { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-bottom: 12px; }
+    .c-field label { font-size: 10px; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; display: block; margin-bottom: 2px; }
+    .c-field span { font-size: 13px; color: var(--text); }
+    .c-field.full { grid-column: 1/-1; }
+    .c-card-actions { display: flex; gap: 8px; }
+    .c-card-actions .btn-wa { flex: 1; justify-content: center; padding: 12px; font-size: 14px; }
+    .c-card-actions .btn-outline { padding: 12px 14px; }
+
+    /* ── SEQUENTIAL SEND OVERLAY ── */
+    .seq-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 800;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .seq-overlay.active { display: flex; }
+    .seq-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .seq-header h2 { font-size: 16px; font-weight: 700; }
+    .seq-progress-text { font-size: 13px; color: var(--accent); font-weight: 700; }
+    .seq-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      justify-content: center;
+    }
+    .seq-progress-bar-wrap {
+      height: 5px;
+      background: var(--bg3);
+      flex-shrink: 0;
+    }
+    .seq-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.4s ease;
+    }
+    .seq-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .seq-consumer-name { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .seq-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 12px; }
+    .seq-meta-item label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; display: block; margin-bottom: 2px; }
+    .seq-meta-item span { font-size: 14px; color: var(--text); font-weight: 500; }
+    .seq-meta-item.amount span { color: var(--warning); font-weight: 700; font-size: 18px; }
+    .seq-meta-item.mobile span { font-family: monospace; font-size: 15px; }
+    .seq-meta-item.full { grid-column: 1/-1; }
+    .seq-send-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 6px 24px rgba(37,211,102,0.35);
+      transition: all 0.2s;
+    }
+    .seq-send-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(37,211,102,0.45); }
+    .seq-send-btn:active { transform: translateY(0); }
+    .seq-footer {
+      display: flex;
+      gap: 10px;
+      padding: 16px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .seq-footer .btn { flex: 1; justify-content: center; padding: 14px; font-size: 15px; }
+    .seq-auto-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0,201,167,0.1);
+      border: 1px solid rgba(0,201,167,0.3);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width: 700px) {
+      .table-wrap { display: none; }
+      .consumer-cards { display: flex; }
+      header { padding: 14px 16px; }
+      header h1 { font-size: 20px; }
+      header p { font-size: 12px; }
+      .section-body { padding: 14px; }
+      .stats-bar { gap: 6px; }
+      .stat-card { padding: 10px 8px; min-width: 70px; }
+      .stat-num { font-size: 22px; }
+      .stat-label { font-size: 10px; }
+      .actions-row { flex-direction: column; }
+      .btn { font-size: 15px; padding: 14px 16px; justify-content: center; }
+      .upload-zone { padding: 30px 16px; }
+      .upload-icon { font-size: 40px; }
+      .info-banner { font-size: 12px; }
+      .filter-row { flex-direction: column; }
+      .search-input, .filter-select { width: 100%; }
     }
   </style>
 </head>
@@ -676,6 +807,7 @@
           </tbody>
         </table>
       </div>
+      <div class="consumer-cards" id="mobileCards"></div>
     </div>
   </section>
 
@@ -727,6 +859,50 @@
       <button class="btn btn-outline" onclick="closeModalDirect()">Close</button>
       <button class="btn btn-success" id="modalSendBtn">📱 Send via WhatsApp</button>
     </div>
+  </div>
+</div>
+
+<!-- SEQUENTIAL SEND OVERLAY -->
+<div class="seq-overlay" id="seqOverlay">
+  <div class="seq-header">
+    <h2>📤 Bulk Send Mode</h2>
+    <span class="seq-progress-text" id="seqProgressText">0 / 0</span>
+  </div>
+  <div class="seq-progress-bar-wrap">
+    <div class="seq-progress-bar" id="seqProgressBar" style="width:0%"></div>
+  </div>
+  <div class="seq-body">
+    <div class="seq-card">
+      <div class="seq-consumer-name" id="seqName">—</div>
+      <div id="seqAutoStatus"></div>
+      <div class="seq-meta">
+        <div class="seq-meta-item mobile full">
+          <label>📱 Mobile</label>
+          <span id="seqMobile">—</span>
+        </div>
+        <div class="seq-meta-item amount">
+          <label>💰 Pending</label>
+          <span id="seqAmount">—</span>
+        </div>
+        <div class="seq-meta-item">
+          <label>🔷 Consumer No</label>
+          <span id="seqConsumer">—</span>
+        </div>
+        <div class="seq-meta-item full">
+          <label>📍 Address</label>
+          <span id="seqAddress" style="font-size:12px;color:var(--text-muted);">—</span>
+        </div>
+      </div>
+    </div>
+    <button class="seq-send-btn" id="seqSendBtn" onclick="seqSend()">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="24" height="24" alt="" style="border-radius:4px;"> Open WhatsApp &amp; Send
+    </button>
+    <p style="text-align:center;font-size:12px;color:var(--text-dim);">WhatsApp उघडेल — Send करा, मग परत या — पुढचा आपोआप येईल ✨</p>
+  </div>
+  <div class="seq-footer">
+    <button class="btn btn-outline" onclick="seqSkip()" id="seqSkipBtn">⏭ Skip</button>
+    <button class="btn btn-outline" onclick="seqStop()">✖ Stop</button>
+    <button class="btn btn-success" onclick="seqSend()" id="seqNextBtn" style="display:none;">Next →</button>
   </div>
 </div>
 
@@ -971,9 +1147,11 @@ function applyFilter() {
   const tbody = document.getElementById('tableBody');
   if (filteredIndices.length === 0) {
     tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="icon">🔍</span><p>कोणताही record सापडला नाही.</p></div></td></tr>`;
+    document.getElementById('mobileCards').innerHTML = `<div class="empty-state"><span class="icon">🔍</span><p>कोणताही record सापडला नाही.</p></div>`;
     return;
   }
 
+  // Desktop table
   tbody.innerHTML = filteredIndices.map((ci, dispIdx) => {
     const c = consumers[ci];
     const rowClass = c.isValid ? (c.sent ? 'row-sent' : '') : 'row-invalid';
@@ -984,10 +1162,10 @@ function applyFilter() {
         : `<span class="badge badge-invalid">✖ Invalid</span>`;
     const actionBtn = c.isValid
       ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
-           <button class="btn-wa" onclick="sendWhatsAppMessage(${ci})" title="Open WhatsApp">
-             <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="14" height="14" alt="" style="border-radius:3px;"> Send
+           <button class="btn-wa" onclick="sendWhatsAppMessage(${ci})">
+             <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="14" height="14" alt=""> Send
            </button>
-           <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="previewNotice(${ci})" title="Preview notice">👁 Preview</button>
+           <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="previewNotice(${ci})">👁 Preview</button>
          </div>`
       : `<button class="btn btn-outline" style="padding:6px 10px;font-size:12px;opacity:0.5;" disabled>✖ Invalid</button>`;
     return `
@@ -1002,6 +1180,38 @@ function applyFilter() {
         <td>${statusBadge}</td>
         <td>${actionBtn}</td>
       </tr>`;
+  }).join('');
+
+  // Mobile cards
+  document.getElementById('mobileCards').innerHTML = filteredIndices.map((ci, dispIdx) => {
+    const c = consumers[ci];
+    const cardClass = !c.isValid ? 'card-invalid' : (c.sent ? 'card-sent' : '');
+    const statusBadge = c.sent
+      ? `<span class="badge badge-sent">✅ Sent</span>`
+      : c.isValid
+        ? `<span class="badge badge-valid">✔ Valid</span>`
+        : `<span class="badge badge-invalid">✖ ${escHtml(c.validationMsg)}</span>`;
+    const actionBtn = c.isValid
+      ? `<button class="btn-wa" onclick="sendWhatsAppMessage(${ci})" style="flex:1;justify-content:center;padding:13px;">
+           <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="16" height="16" alt=""> Send WhatsApp
+         </button>
+         <button class="btn btn-outline c-card-actions" style="padding:13px 14px;" onclick="previewNotice(${ci})">👁</button>`
+      : `<button class="btn btn-outline" style="flex:1;justify-content:center;padding:13px;opacity:0.5;" disabled>✖ Invalid Number</button>`;
+    return `
+      <div class="c-card ${cardClass}" id="card-${ci}">
+        <div class="c-card-header">
+          <div class="c-card-name">${escHtml(c.name)}</div>
+          ${statusBadge}
+        </div>
+        <div class="c-card-body">
+          <div class="c-field full"><label>📍 Address</label><span style="font-size:12px;color:var(--text-muted);">${escHtml(c.address)}</span></div>
+          <div class="c-field"><label>📱 Mobile</label><span style="font-family:monospace;">${escHtml(c.mobileRaw)}</span></div>
+          <div class="c-field"><label>💰 Pending</label><span style="color:var(--warning);font-weight:700;">₹${escHtml(c.pendingAmount)}</span></div>
+          <div class="c-field"><label>🔷 Consumer No</label><span>${escHtml(c.consumerNumber)}</span></div>
+          <div class="c-field"><label>🔲 Block</label><span>${escHtml(c.block)}</span></div>
+        </div>
+        <div style="display:flex;gap:8px;">${actionBtn}</div>
+      </div>`;
   }).join('');
 }
 
@@ -1045,43 +1255,118 @@ function exportInvalidNumbers() {
 }
 
 // =============================================
-//  Bulk send
+//  Sequential Bulk Send (mobile-friendly)
 // =============================================
-async function sendAllNotices() {
-  const valid = consumers.filter(c => c.isValid && !c.sent);
-  if (valid.length === 0) {
+let _seqQueue = [];      // array of consumer indices to send
+let _seqIdx = 0;         // current position in queue
+let _seqSentCount = 0;
+let _seqWaitingReturn = false;  // true after WA opened, waiting for user to return
+
+function sendAllNotices() {
+  _seqQueue = consumers
+    .map((c, i) => i)
+    .filter(i => consumers[i].isValid && !consumers[i].sent);
+
+  if (_seqQueue.length === 0) {
     showToast('ℹ️ पाठवण्यासारखे कोणतेही valid records नाहीत.', 'info');
     return;
   }
 
-  const btn = document.getElementById('btnSendAll');
-  btn.disabled = true;
-  btn.innerHTML = `<span class="spinner"></span> Sending…`;
+  _seqIdx = 0;
+  _seqSentCount = 0;
+  _seqWaitingReturn = false;
 
-  const progressWrap = document.getElementById('progressWrap');
-  const progressBar = document.getElementById('progressBar');
-  const sendStatus = document.getElementById('sendStatus');
-  progressWrap.style.display = 'block';
+  document.getElementById('seqOverlay').classList.add('active');
+  seqShowCurrent();
 
-  let sent = 0;
-  for (let i = 0; i < consumers.length; i++) {
-    const c = consumers[i];
-    if (!c.isValid || c.sent) continue;
-    sendWhatsAppMessage(i);
-    sent++;
-    const pct = Math.round((sent / valid.length) * 100);
-    progressBar.style.width = pct + '%';
-    sendStatus.textContent = `${sent} / ${valid.length} पाठवले…`;
-    if (sent < valid.length) await sleep(1800);
-  }
-
-  btn.disabled = false;
-  btn.innerHTML = '📤 Send All Notices';
-  sendStatus.textContent = `✅ ${sent} notices पाठवले.`;
-  showToast(`✅ ${sent} notices पाठवले!`, 'success');
+  // When user comes back from WhatsApp, auto-advance
+  document.addEventListener('visibilitychange', seqOnVisibility);
 }
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function seqShowCurrent() {
+  if (_seqIdx >= _seqQueue.length) { seqDone(); return; }
+  const ci = _seqQueue[_seqIdx];
+  const c = consumers[ci];
+  const total = _seqQueue.length;
+
+  document.getElementById('seqName').textContent = c.name;
+  document.getElementById('seqMobile').textContent = c.mobileRaw;
+  document.getElementById('seqAmount').textContent = '₹' + c.pendingAmount;
+  document.getElementById('seqConsumer').textContent = c.consumerNumber;
+  document.getElementById('seqAddress').textContent = c.address;
+  document.getElementById('seqProgressText').textContent = `${_seqSentCount} / ${total} पाठवले`;
+  document.getElementById('seqProgressBar').style.width = Math.round((_seqSentCount / total) * 100) + '%';
+  document.getElementById('seqAutoStatus').innerHTML = '';
+  document.getElementById('seqSendBtn').style.display = '';
+  document.getElementById('seqNextBtn').style.display = 'none';
+  _seqWaitingReturn = false;
+}
+
+function seqSend() {
+  if (_seqIdx >= _seqQueue.length) return;
+  const ci = _seqQueue[_seqIdx];
+  const c = consumers[ci];
+  const msg = generateNoticeMessage(c);
+  const url = `https://wa.me/${c.mobileFormatted}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+  c.sent = true;
+  _seqSentCount++;
+  updateRowStatus(ci);
+
+  _seqWaitingReturn = true;
+  document.getElementById('seqSendBtn').style.display = 'none';
+  document.getElementById('seqNextBtn').style.display = '';
+  document.getElementById('seqAutoStatus').innerHTML =
+    `<div style="margin-top:10px;"><span class="seq-auto-badge">⏳ WhatsApp उघडले — Send करा, परत या → आपोआप पुढे जाईल</span></div>`;
+  document.getElementById('seqProgressText').textContent =
+    `${_seqSentCount} / ${_seqQueue.length} पाठवले`;
+  document.getElementById('seqProgressBar').style.width =
+    Math.round((_seqSentCount / _seqQueue.length) * 100) + '%';
+}
+
+function seqOnVisibility() {
+  if (document.visibilityState === 'visible' && _seqWaitingReturn) {
+    _seqWaitingReturn = false;
+    _seqIdx++;
+    setTimeout(() => seqShowCurrent(), 400);
+  }
+}
+
+function seqSkip() {
+  _seqWaitingReturn = false;
+  _seqIdx++;
+  seqShowCurrent();
+}
+
+function seqStop() {
+  document.removeEventListener('visibilitychange', seqOnVisibility);
+  document.getElementById('seqOverlay').classList.remove('active');
+  document.getElementById('sendStatus').textContent =
+    _seqSentCount > 0 ? `✅ ${_seqSentCount} notices पाठवले.` : '';
+  if (_seqSentCount > 0) showToast(`✅ ${_seqSentCount} notices पाठवले!`, 'success');
+  applyFilter();
+  updateStats();
+}
+
+function seqDone() {
+  document.removeEventListener('visibilitychange', seqOnVisibility);
+  // Show completion screen inside overlay for 2s then close
+  document.getElementById('seqName').textContent = '🎉 सर्व notices पाठवले!';
+  document.getElementById('seqMobile').textContent = '';
+  document.getElementById('seqAmount').textContent = '';
+  document.getElementById('seqConsumer').textContent = '';
+  document.getElementById('seqAddress').textContent = '';
+  document.getElementById('seqSendBtn').style.display = 'none';
+  document.getElementById('seqNextBtn').style.display = 'none';
+  document.getElementById('seqProgressText').textContent = `${_seqSentCount} / ${_seqSentCount} पाठवले ✅`;
+  document.getElementById('seqProgressBar').style.width = '100%';
+  document.getElementById('sendStatus').textContent = `✅ ${_seqSentCount} notices पाठवले.`;
+  setTimeout(() => {
+    document.getElementById('seqOverlay').classList.remove('active');
+    showToast(`✅ ${_seqSentCount} notices पाठवले!`, 'success');
+    applyFilter(); updateStats();
+  }, 2000);
+}
 
 function resetSentStatus() {
   consumers.forEach(c => c.sent = false);
