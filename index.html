@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
   <style>
     :root {
       --primary: #1a6bcc;
@@ -738,6 +739,16 @@
           <span class="format-tag">.xls</span>
         </div>
       </div>
+      <p id="fileStatus" role="status" aria-live="polite" style="margin-top:10px;font-size:13px;color:var(--text-muted);"></p>
+      <div id="columnMapPanel" style="display:none;margin-top:16px;padding:16px;border:1px solid var(--border);border-radius:10px;">
+        <h4>Match Excel Columns</h4>
+        <p id="columnMapHint" style="margin:4px 0 12px;color:var(--text-muted);font-size:13px;">Excel मधील column क्रम बदलण्याची गरज नाही. प्रत्येक field साठी योग्य header निवडा.</p>
+        <div id="columnMapFields" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"></div>
+        <button class="btn btn-success" style="margin-top:14px;" onclick="applyColumnMapping()">Load Records</button>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-outline" type="button" onclick="downloadSampleExcel()">⬇️ Download Sample Excel</button>
+      </div>
       <div class="columns-info" style="margin-top:16px;">
         <h4>📋 आवश्यक Excel Columns</h4>
         <div class="col-tags">
@@ -745,7 +756,9 @@
           <span class="col-tag">Address</span>
           <span class="col-tag">Block No.</span>
           <span class="col-tag">Consumer No</span>
+          <span class="col-tag">Property No. (optional)</span>
           <span class="col-tag">Pending Amount</span>
+          <span class="col-tag">Previous Due Amount (optional)</span>
           <span class="col-tag">Consumer Mobile No</span>
         </div>
       </div>
@@ -796,14 +809,15 @@
               <th>Address</th>
               <th>Consumer No.</th>
               <th>Block</th>
-              <th>Pending (₹)</th>
+              <th>मागील थकबाकी (₹)</th>
+              <th>चालू मागणी (₹)</th>
               <th>Mobile</th>
               <th>Status</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody id="tableBody">
-            <tr><td colspan="9"><div class="empty-state"><span class="icon">📋</span><p>No data yet</p></div></td></tr>
+            <tr><td colspan="10"><div class="empty-state"><span class="icon">📋</span><p>No data yet</p></div></td></tr>
           </tbody>
         </table>
       </div>
@@ -949,6 +963,63 @@ function readExcelFile(file) {
   reader.readAsArrayBuffer(file);
 }
 
+function downloadSampleExcel() {
+  if (typeof ExcelJS === 'undefined') {
+    showToast('❌ Sample Excel library load झाली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.', 'error');
+    return;
+  }
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'Water Bill Notice Sender';
+  workbook.subject = 'Sample consumer upload template';
+  const sheet = workbook.addWorksheet('Consumers', { views: [{ state: 'frozen', ySplit: 1 }] });
+  const headers = ['Sr.No', 'Consumer No', 'Customer Name', 'Consumer Mobile No', 'Address', 'Conn. SubType', 'Zone', 'Block No.', 'Pending Amount', 'Previous Due Amount'];
+  sheet.addRow(headers);
+  sheet.addRows([
+    [1, 'SAMPLE-001', 'SAMPLE - Replace before sending', '', 'Sample Road, Kalwa', 'Chawl/Slum', 7, 149, 975, 500],
+    [2, 'SAMPLE-002', 'Sample Consumer 2', '', 'Sample Address, Kalwa', 'Building/Bungalow', 7, 149, 1250, 0],
+    [3, 'SAMPLE-003', 'Sample Consumer 3', '', 'Sample Address, Kalwa', 'Chawl/Slum', 7, 149, 800, 250]
+  ]);
+  sheet.columns = [
+    { width: 9 }, { width: 17 }, { width: 26 }, { width: 19 }, { width: 36 },
+    { width: 18 }, { width: 10 }, { width: 12 }, { width: 16 }, { width: 20 }
+  ];
+  sheet.getRow(1).height = 38;
+  sheet.eachRow((row, rowNumber) => {
+    row.alignment = { vertical: 'middle', horizontal: rowNumber === 1 ? 'center' : 'left', wrapText: true };
+    row.eachCell({ includeEmpty: true }, cell => {
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FFD1D9E6' } },
+        left: { style: 'thin', color: { argb: 'FFD1D9E6' } },
+        bottom: { style: 'thin', color: { argb: 'FFD1D9E6' } },
+        right: { style: 'thin', color: { argb: 'FFD1D9E6' } }
+      };
+      if (rowNumber === 1) {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF344563' } };
+        cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+      } else {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowNumber % 2 ? 'FFF3F6FA' : 'FFFFFFFF' } };
+        cell.font = { name: 'Arial', size: 10, color: { argb: 'FF243247' } };
+      }
+    });
+  });
+  sheet.autoFilter = { from: 'A1', to: 'J4' };
+  sheet.getRow(2).height = 32;
+  sheet.getRow(3).height = 32;
+  sheet.getRow(4).height = 32;
+  workbook.xlsx.writeBuffer().then(buffer => {
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'ConsumerDetails_Sample.xlsx';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showToast('✅ Sample Excel डाउनलोड झाले. नमुना क्रमांक/मोबाइल पाठवण्यापूर्वी बदला.', 'success');
+  }).catch(error => {
+    console.error(error);
+    showToast('❌ Sample Excel तयार करता आली नाही.', 'error');
+  });
+}
+
 // =============================================
 //  parseExcelData() — validate & normalize rows
 // =============================================
@@ -978,12 +1049,23 @@ function parseExcelData(rows) {
     'consumerno.': 'consumerNumber',
     'consumernumber': 'consumerNumber',
     'consumercode': 'consumerNumber',
+    // property / assessment number (not present in every workbook)
+    'propertyno': 'propertyNumber',
+    'propertynumber': 'propertyNumber',
+    'malmattakramank': 'propertyNumber',
+    'assessmentno': 'propertyNumber',
     // pending amount
     'pendingamount': 'pendingAmount',
     'pending': 'pendingAmount',
     'amount': 'pendingAmount',
     'dueamount': 'pendingAmount',
     'outstandingamount': 'pendingAmount',
+    // previous due (मागील थकबाकी)
+    'previousdueamount': 'previousDueAmount',
+    'previousdue': 'previousDueAmount',
+    'previousdues': 'previousDueAmount',
+    'previousoutstandingamount': 'previousDueAmount',
+    'magilthakbaki': 'previousDueAmount',
     // mobile
     'consumermobileno': 'mobile',
     'mobilenumber': 'mobile',
@@ -1015,7 +1097,9 @@ function parseExcelData(rows) {
       address:        mapped['address'] || '',
       block:          mapped['block'] || '',
       consumerNumber: mapped['consumerNumber'] || '',
+      propertyNumber: mapped['propertyNumber'] || '',
       pendingAmount:  mapped['pendingAmount'] || '',
+      previousDueAmount: mapped['previousDueAmount'] || '',
       mobileRaw:      mapped['mobile'] || '',
     };
 
@@ -1079,6 +1163,7 @@ function formatPhoneNumber(raw) {
 //  generateNoticeMessage()
 // =============================================
 function generateNoticeMessage(consumer) {
+  const totalDue = sumAmounts(consumer.previousDueAmount, consumer.pendingAmount);
   return `नोटीस
 
 प्रति,
@@ -1087,13 +1172,15 @@ ${consumer.address}
 
 वसुली ब्लॉक क्र :- ${consumer.block}
 संयोजन ग्राहक क्रमांक :- ${consumer.consumerNumber}
-पाणी बिल थकबाकी रक्कम :- ₹${consumer.pendingAmount}
+मागील थकबाकी :- ₹${consumer.previousDueAmount || '0'}
+चालू मागणी :- ₹${consumer.pendingAmount}
+एकूण येणे रक्कम :- ₹${totalDue}
 
 विषय :- पाणी बिलाच्या थकबाकीबाबत.
 
 महोदय/महोदया,
 
-सन 2025-26 आर्थिक वर्षातील पाणी बिल आपल्या सदनिकेस बजाविण्यात आले आहे. अद्याप सदर बिलाची रक्कम आपण महापालिकेकडे जमा केलेली नाही.
+सन 2026-27 आर्थिक वर्षातील पाणी बिल आपल्या सदनिकेस बजाविण्यात आले आहे. अद्याप सदर बिलाची रक्कम आपण महापालिकेकडे जमा केलेली नाही.
 
 ही नोटीस प्राप्त झाल्यानंतर 3 दिवसांच्या आत चालू मागणी व थकबाकी महापालिकेकडे जमा करावी.
 
@@ -1104,16 +1191,75 @@ ${consumer.address}
 ठाणे महानगरपालिका`;
 }
 
+function sumAmounts(previousDue, currentDue) {
+  const parseAmount = value => {
+    const normalized = String(value ?? '').replace(/[₹,\s]/g, '');
+    if (!normalized) return 0;
+    const amount = Number(normalized);
+    return Number.isFinite(amount) ? amount : null;
+  };
+  const previous = parseAmount(previousDue);
+  const current = parseAmount(currentDue);
+  if (previous === null || current === null) return 'माहिती उपलब्ध नाही';
+  return (previous + current).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+  // Open a review page first; users can inspect, save as PDF, then continue to WhatsApp Web.
+function printNoticePDF(index) {
+  const c = consumers[index];
+  if (!c) return;
+  const printWindow = window.open('about:blank', 'noticeWhatsAppFlow');
+  if (!printWindow) {
+    showToast('❌ PDF तयार करण्यासाठी popup परवानगी द्या.', 'error');
+    return;
+  }
+  const esc = value => escHtml(value || '—').replace(/\n/g, '<br>');
+  const now = new Date();
+  const date = now.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const totalDue = sumAmounts(c.previousDueAmount, c.pendingAmount);
+  const whatsappHref = `https://web.whatsapp.com/send?phone=${c.mobileFormatted}&text=${encodeURIComponent(generateNoticeMessage(c))}`.replace(/&/g, '&amp;');
+  printWindow.document.open();
+  printWindow.document.write(`<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><title>Notice - ${esc(c.consumerNumber)}</title>
+    <base href="${new URL('.', window.location.href).href}"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      @page{size:A4;margin:15mm 16mm}*{box-sizing:border-box}body{font-family:'Noto Sans Devanagari',serif;color:#111;font-size:11pt;line-height:1.45;margin:0}
+      .head{text-align:center;border-bottom:2px solid #222;padding:0 0 10px;margin-bottom:12px;position:relative}.head h1{font-size:21pt;margin:0;font-weight:700}.head h2{font-size:15pt;margin:0}.head p{font-size:9.5pt;margin:2px 0}.head .emblem{position:absolute;left:0;top:2px;width:62px;height:68px;object-fit:contain}
+      .meta{display:flex;justify-content:space-between;font-size:10pt;margin:10px 0 20px}.title{text-align:center;font-weight:700;font-size:19pt;text-decoration:underline;margin:4px 0 0}.subtitle{text-align:center;margin:0 0 22px;font-size:10.5pt}
+      .recipient{min-height:60px;white-space:normal}.recipient .name,.recipient .address{display:block;font-weight:700;border-bottom:1px dashed #777;padding:3px 0}.account{width:48%;margin:8px 0 15px auto;border-collapse:collapse;font-size:10.5pt}.account td{padding:2px 4px;vertical-align:top}.account td:last-child{font-weight:600;min-width:110px}.subject{font-weight:600;margin:12px 0}.bodycopy p{text-indent:28px;margin:9px 0;text-align:justify}.closing{display:flex;justify-content:flex-end;margin-top:18px;page-break-inside:avoid}.signblock{width:260px;text-align:right;font-weight:600;line-height:1.45}.signblock img{display:block;width:125px;height:48px;object-fit:contain;margin:0 30px 0 auto}.foot{font-size:8.5pt;margin-top:20px;padding-top:4px}
+      .review-actions{display:flex;justify-content:center;gap:12px;margin:18px auto;position:sticky;top:8px}.review-actions button,.review-actions a{font:600 14px Arial;padding:12px 18px;border:0;border-radius:6px;background:#146c43;color:white;cursor:pointer;text-decoration:none}.review-actions .save{background:#155eab}.review-help{text-align:center;font:13px Arial;color:#333;margin:8px auto 18px}.paper{max-width:760px;margin:0 auto;background:white;padding:15mm 16mm;box-shadow:0 2px 16px #999}
+      @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact;background:white}.review-actions,.review-help{display:none}.paper{max-width:none;margin:0;padding:0;box-shadow:none}}
+    </style></head><body><div class="review-actions"><button class="save" onclick="window.print()">1. Save / Print PDF</button><a href="${whatsappHref}" target="_self" onclick="try{if(window.opener)window.opener.markNoticeSent(${index})}catch(e){}">2. Continue to WhatsApp Web</a></div><div class="review-help">नोटीस तपासून PDF जतन करा. WhatsApp Web उघडल्यानंतर Attach → Document मधून जतन केलेली PDF जोडा.</div><main class="paper">
+    <header class="head"><img class="emblem" src="municipal-crest.png" alt="ठाणे महानगरपालिका चिन्ह"><h1>ठाणे महानगरपालिका</h1><p>महानगरपालिका भवन, डॉ. बाबासाहेब आंबेडकर रोड, पांचपाखाडी, ठाणे-४०० ६०२.</p><div>THE MUNICIPAL CORPORATION OF THE CITY OF THANE</div></header>
+    <div class="meta"><span>वर्ष क्र./ठा.म.पा./<br>Ref./T. M. C./<br>क.प्र.स/पा.पु.अ./ जा.क्र.-</span><span>दि. ${date}</span></div>
+    <div class="title">नोटीस</div><div class="subtitle">(पाणी बिल थकीत रकमेसाठी)</div>
+    <section class="recipient">प्रति,<span class="name">${esc(c.name)}</span><span class="address">${esc(c.address)}${c.mobileRaw ? `<br>${esc(c.mobileRaw)}` : ''}</span></section>
+    <table class="account"><tr><td>प्रभाग समिती</td><td>:- कळवा</td></tr><tr><td>वसुली ब्लॉक क्र.</td><td>:- ${esc(c.block)}</td></tr><tr><td>संयोजन ग्राहक क्रमांक</td><td>:- ${esc(c.consumerNumber)}</td></tr><tr><td>मागील थकबाकी</td><td>:- ₹${esc(c.previousDueAmount || '0')}</td></tr><tr><td>पाणी बिल थकबाकी रक्कम</td><td>:- ₹${esc(c.pendingAmount)}</td></tr><tr><td><strong>एकूण येणे रक्कम</strong></td><td>:- ₹${esc(totalDue)}</td></tr></table>
+    <div class="subject">विषय :- पाणी बिलाच्या थकबाकीबाबत.</div>
+    <div class="bodycopy"><p><strong>महोदय/महोदया,</strong></p><p>सन २०२६-२७ या आर्थिक वर्षाचे मालमत्ता कराचे देयक आपणांस बजाविण्यात आले आहे. तरी अद्यापपर्यंत मालमत्ता कराची रक्कम आपण महापालिकेकडे जमा केलेली नाही असे आढळून येते. अधिनियमातील तरतुदीनुसार मालमत्ता कराचे बिल हे मालमत्ता कराची मागणी आहे. यामुळे सदरची मालमत्ता कराची रक्कम वसूल करण्याकरिता अधिनियमातील तरतुदी अन्वये आपणास प्रत्यक्ष वॉरंट बजाविण्यात येऊन मिळकतीची जप्ती करण्यात येईल.</p><p>मुंबई प्रांतिक महानगरपालिका अधिनियमास महाराष्ट्र महानगरपालिका अधिनियम १० अन्वये केलेल्या सुधारणांनुसार मालमत्ता कराच्या मागणीपोटी देण्यात येणारी डिमांड नोटीसची तरतूद रद्द करण्यात आली आहे.</p><p>सबब या नोटीसद्वारे आपणांस सूचित करण्यात येते की मालमत्ता कराची रक्कम वसूल करण्याकरिता वरील कृती टाळण्यासाठी आपल्या मिळकतीचा मालमत्ता कर तीन दिवसांच्या आत महापालिकेकडे भरण्यात यावा. अन्यथा महापालिकेमार्फत देण्यात येणाऱ्या सेवा सुविधा (पाणी पुरवठा व इतर) कोणतीही पूर्वसूचना न देता खंडित करण्यात येतील, याची नोंद घ्यावी.</p></div>
+    <div class="closing"><div class="signblock"><img src="sign-cropped.png" alt="स्वाक्षरी">उप अभियंता/कार्यकारी अभियंता<br>पाणी पुरवठा विभाग विभाग<br>कळवा प्रभाग समिती,<br>ठाणे महानगरपालिका, ठाणे.</div></div>
+    <div class="foot">टीप :- उक्त रक्कमेची महापालिकेकडे भरणा केला असल्यास सदरची सूचना/नोटीस रद्द समजण्यात यावी.</div></main>
+    <script>document.fonts.ready.then(()=>document.body.classList.add('ready'));<\/script></body></html>`);
+  printWindow.document.close();
+}
+
 // =============================================
 //  sendWhatsAppMessage()
 // =============================================
 function sendWhatsAppMessage(index) {
   const c = consumers[index];
   if (!c || !c.isValid) return;
-  const msg = generateNoticeMessage(c);
-  const url = `https://wa.me/${c.mobileFormatted}?text=${encodeURIComponent(msg)}`;
-  window.open(url, '_blank');
+  printNoticePDF(index);
+}
+
+function markNoticeSent(index) {
+  const c = consumers[index];
+  if (!c || !c.isValid) return;
   c.sent = true;
+  if (_seqWaitingReturn && _seqQueue[_seqIdx] === index) {
+    _seqSentCount++;
+    document.getElementById('seqProgressText').textContent = `${_seqSentCount} / ${_seqQueue.length} पाठवले`;
+    document.getElementById('seqProgressBar').style.width = Math.round((_seqSentCount / _seqQueue.length) * 100) + '%';
+  }
   updateRowStatus(index);
 }
 
@@ -1146,7 +1292,7 @@ function applyFilter() {
 
   const tbody = document.getElementById('tableBody');
   if (filteredIndices.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><span class="icon">🔍</span><p>कोणताही record सापडला नाही.</p></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><span class="icon">🔍</span><p>कोणताही record सापडला नाही.</p></div></td></tr>`;
     document.getElementById('mobileCards').innerHTML = `<div class="empty-state"><span class="icon">🔍</span><p>कोणताही record सापडला नाही.</p></div>`;
     return;
   }
@@ -1165,7 +1311,6 @@ function applyFilter() {
            <button class="btn-wa" onclick="sendWhatsAppMessage(${ci})">
              <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="14" height="14" alt=""> Send
            </button>
-           <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="previewNotice(${ci})">👁 Preview</button>
          </div>`
       : `<button class="btn btn-outline" style="padding:6px 10px;font-size:12px;opacity:0.5;" disabled>✖ Invalid</button>`;
     return `
@@ -1175,6 +1320,7 @@ function applyFilter() {
         <td class="td-address">${escHtml(c.address)}</td>
         <td style="font-family:monospace;">${escHtml(c.consumerNumber)}</td>
         <td style="color:var(--text-muted);">${escHtml(c.block)}</td>
+        <td class="td-amount">₹${escHtml(c.previousDueAmount || '0')}</td>
         <td class="td-amount">₹${escHtml(c.pendingAmount)}</td>
         <td class="td-mobile">${escHtml(c.mobileRaw)}</td>
         <td>${statusBadge}</td>
@@ -1194,8 +1340,7 @@ function applyFilter() {
     const actionBtn = c.isValid
       ? `<button class="btn-wa" onclick="sendWhatsAppMessage(${ci})" style="flex:1;justify-content:center;padding:13px;">
            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="16" height="16" alt=""> Send WhatsApp
-         </button>
-         <button class="btn btn-outline c-card-actions" style="padding:13px 14px;" onclick="previewNotice(${ci})">👁</button>`
+         </button>`
       : `<button class="btn btn-outline" style="flex:1;justify-content:center;padding:13px;opacity:0.5;" disabled>✖ Invalid Number</button>`;
     return `
       <div class="c-card ${cardClass}" id="card-${ci}">
@@ -1206,7 +1351,8 @@ function applyFilter() {
         <div class="c-card-body">
           <div class="c-field full"><label>📍 Address</label><span style="font-size:12px;color:var(--text-muted);">${escHtml(c.address)}</span></div>
           <div class="c-field"><label>📱 Mobile</label><span style="font-family:monospace;">${escHtml(c.mobileRaw)}</span></div>
-          <div class="c-field"><label>💰 Pending</label><span style="color:var(--warning);font-weight:700;">₹${escHtml(c.pendingAmount)}</span></div>
+          <div class="c-field"><label>मागील थकबाकी</label><span style="color:var(--warning);font-weight:700;">₹${escHtml(c.previousDueAmount || '0')}</span></div>
+          <div class="c-field"><label>चालू मागणी</label><span style="color:var(--warning);font-weight:700;">₹${escHtml(c.pendingAmount)}</span></div>
           <div class="c-field"><label>🔷 Consumer No</label><span>${escHtml(c.consumerNumber)}</span></div>
           <div class="c-field"><label>🔲 Block</label><span>${escHtml(c.block)}</span></div>
         </div>
@@ -1221,7 +1367,7 @@ function updateRowStatus(index) {
   const c = consumers[index];
   const row = document.getElementById(`row-${index}`);
   if (!row) return;
-  const statusCell = row.querySelector('td:nth-child(8)');
+  const statusCell = row.querySelector('td:nth-child(9)');
   if (statusCell) statusCell.innerHTML = c.sent
     ? `<span class="badge badge-sent">✅ Sent</span>`
     : `<span class="badge badge-valid">✔ Valid</span>`;
@@ -1243,6 +1389,8 @@ function exportInvalidNumbers() {
     Address: c.address,
     BlockNumber: c.block,
     ConsumerNumber: c.consumerNumber,
+    PropertyNumber: c.propertyNumber,
+    PreviousDueAmount: c.previousDueAmount,
     PendingAmount: c.pendingAmount,
     MobileNumber: c.mobileRaw,
     ValidationError: c.validationMsg
@@ -1305,23 +1453,13 @@ function seqShowCurrent() {
 function seqSend() {
   if (_seqIdx >= _seqQueue.length) return;
   const ci = _seqQueue[_seqIdx];
-  const c = consumers[ci];
-  const msg = generateNoticeMessage(c);
-  const url = `https://wa.me/${c.mobileFormatted}?text=${encodeURIComponent(msg)}`;
-  window.open(url, '_blank');
-  c.sent = true;
-  _seqSentCount++;
-  updateRowStatus(ci);
+  printNoticePDF(ci);
 
   _seqWaitingReturn = true;
   document.getElementById('seqSendBtn').style.display = 'none';
   document.getElementById('seqNextBtn').style.display = '';
   document.getElementById('seqAutoStatus').innerHTML =
-    `<div style="margin-top:10px;"><span class="seq-auto-badge">⏳ WhatsApp उघडले — Send करा, परत या → आपोआप पुढे जाईल</span></div>`;
-  document.getElementById('seqProgressText').textContent =
-    `${_seqSentCount} / ${_seqQueue.length} पाठवले`;
-  document.getElementById('seqProgressBar').style.width =
-    Math.round((_seqSentCount / _seqQueue.length) * 100) + '%';
+    `<div style="margin-top:10px;"><span class="seq-auto-badge">नोटीस तपासा, PDF जतन करा, WhatsApp Web उघडा आणि परत या → पुढे जाईल</span></div>`;
 }
 
 function seqOnVisibility() {
@@ -1425,7 +1563,7 @@ function clearUpload() {
   filteredIndices = [];
   document.getElementById('fileInput').value = '';
   document.getElementById('tableBody').innerHTML =
-    `<tr><td colspan="9"><div class="empty-state"><span class="icon">📋</span><p>No data yet</p></div></td></tr>`;
+    `<tr><td colspan="10"><div class="empty-state"><span class="icon">📋</span><p>No data yet</p></div></td></tr>`;
   document.getElementById('section-preview').style.display = 'none';
   document.getElementById('section-send').style.display = 'none';
   showToast('↺ Data cleared.', 'info');
